@@ -1,0 +1,451 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <!-- كود chatbase تم نقله إلى نهاية الصفحة -->
+   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+  .side-nav {
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0e7ff 100%);
+    box-shadow: -2px 0 18px rgba(124,60,237,0.10);
+    border-radius: 18px 0 0 18px;
+    padding-top: 2.5rem !important;
+  }
+  .side-nav .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-size: 1.13rem;
+    color: #1e293b;
+    background: none;
+    border-radius: 10px;
+    padding: 0.7rem 1.1rem;
+    margin-bottom: 0.3rem;
+    font-weight: 500;
+    transition: background 0.18s, color 0.18s, box-shadow 0.18s;
+  }
+  .side-nav .nav-link.active, .side-nav .nav-link:hover {
+    background: linear-gradient(135deg, #7C3AED, #2563EB);
+    color: #fff !important;
+    box-shadow: 0 2px 8px rgba(124,60,237,0.09);
+  }
+  .side-nav .sos-link {
+    color: #EF4444 !important;
+    font-weight: bold;
+  }
+  .side-nav #closeNav {
+    color: #2563EB;
+    background: #f3f4f6;
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+    font-size: 2rem;
+    box-shadow: 0 2px 8px rgba(37,99,235,0.07);
+    transition: background 0.18s;
+  }
+  .side-nav #closeNav:hover {
+    background: #e0e7ff;
+  }
+  .menu-toggle {
+    color: #2563EB;
+    background: #f3f4f6;
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    box-shadow: 0 2px 8px rgba(37,99,235,0.07);
+    transition: background 0.18s;
+  }
+  .menu-toggle:hover {
+    background: #e0e7ff;
+  }
+  /* ====== زر الدردشة + أيقونة Chatbase في الأسفل يسار بجانب بعض ====== */
+  .floating-chat-row {
+    position: fixed;
+    left: 24px;
+    bottom: 24px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: row;
+    gap: 16px;
+    align-items: flex-end;
+  }
+  .chatbot-toggle {
+    position: static !important;
+    margin: 0 !important;
+    left: unset !important;
+    bottom: unset !important;
+    box-shadow: 0 2px 8px rgba(37,99,235,0.13);
+    background: linear-gradient(135deg, #2563EB, #7C3AED);
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    font-size: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s, box-shadow 0.2s;
+  }
+  .chatbot-toggle:hover {
+    background: linear-gradient(135deg, #7C3AED, #2563EB);
+    color: #fff;
+  }
+  /* Chatbase bubble نقلها لليسار السفلي */
+  .chatbase-bubble, #chatbase-bubble, .chatbase-widget-container, .chatbase-widget-launcher {
+    right: auto !important;
+    left: 0 !important;
+    bottom: 0 !important;
+    margin-left: 0 !important;
+    margin-bottom: 0 !important;
+    z-index: 9998 !important;
+  }
+  @media (max-width: 600px) {
+    .side-nav { width: 90vw !important; min-width: 0 !important; }
+    .side-nav .nav-link { font-size: 1rem; padding: 0.7rem 0.7rem; }
+    .floating-chat-row { left: 8px; bottom: 8px; gap: 8px; }
+    .chatbot-toggle { width: 48px; height: 48px; font-size: 1.3rem; }
+  }
+  
+  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign It - Learn Sign Language</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    /* إخفاء أيقونة Chatbase الافتراضية حتى لا تتداخل مع زر الدردشة العائم */
+    .chatbase-bubble, #chatbase-bubble, .chatbase-widget-container, .chatbase-widget-launcher {
+      display: none !important;
+    }
+    /* إذا أردت نقلها بدلاً من إخفائها، احذف display:none واستخدم left: 24px; بدلاً من right */
+    /* مثال لنقلها لأسفل اليسار:
+    .chatbase-bubble, #chatbase-bubble, .chatbase-widget-container, .chatbase-widget-launcher {
+      right: auto !important;
+      left: 24px !important;
+    }
+    */
+  </style>
+  
+</head>
+<body class="landing-body">
+  <!-- زر الشات -->
+<button class="chatbot-toggle" onclick="openChatPage()">💬</button>
+
+
+  <header class="landing-header">
+    <div class="brand">
+      <span class="brand-icon"><i class="fas fa-hands"></i></span>
+      <span class="brand-text" data-i18n="landingBrand">Sign It</span>
+    </div>
+
+    <div class="header-actions">
+      <button class="menu-toggle" id="menuToggle" aria-label="فتح القائمة" style="background:none;border:none;font-size:2rem;cursor:pointer;display:inline-block;margin-left:1rem;">
+        <i class="fas fa-bars"></i>
+      </button>
+      <nav class="main-nav side-nav" id="sideNav" style="position:fixed;top:0;right:-320px;width:300px;height:100vh;background:#fff;box-shadow:-2px 0 12px rgba(0,0,0,0.08);z-index:1000;display:flex;flex-direction:column;gap:0.5rem;padding:2rem 1.5rem 1.5rem 1.5rem;transition:right 0.3s;">
+        <button id="closeNav" aria-label="إغلاق القائمة" style="background:none;border:none;font-size:2rem;align-self:flex-end;cursor:pointer;margin-bottom:1.5rem;color:#2563EB;"><i class="fas fa-times"></i></button>
+        <a class="nav-link active" href="index.html" data-i18n="landingNavHome" style="font-weight:bold;font-size:1.1rem;">الرئيسية</a>
+        <a class="nav-link" href="about.html">عن المشروع</a>
+        <a class="nav-link" href="team.html" data-i18n="landingNavAbout">من نحن</a>
+        <a class="nav-link" href="learning-lab.html" data-i18n="landingNavLessons">الدروس</a>
+        <a class="nav-link" href="dictionary.html" data-i18n="landingNavDictionary">القاموس</a>
+        <a class="nav-link" href="other-services.html" style="background: linear-gradient(135deg, #7C3AED, #2563EB); color: #fff; border-radius: 8px; font-weight: bold; margin: 0.5rem 0; box-shadow: 0 2px 8px rgba(124,60,237,0.08);">خدمات أخرى</a>
+        <a class="nav-link" href="test-system.html" data-i18n="landingNavQuiz">اختبار</a>
+        <a class="nav-link" href="psy-support.html" data-i18n="landingNavPsych">الصحة النفسية</a>
+        <a class="nav-link" href="ai-assistant.html"><i class="fas fa-robot"></i> AI</a>
+        <a class="nav-link sos-link" href="sos-emergency.html" style="color:#EF4444;"><i class="fas fa-siren"></i> <span style="color: #EF4444;">SOS</span></a>
+        <a class="nav-link" href="login.html" style="background: linear-gradient(135deg, #2563EB, #7C3AED); color: white; padding: 0.6rem 1.2rem; border-radius: 8px; font-weight: 600;"><i class="fas fa-sign-in-alt"></i> دخول</a>
+        <a id="loginNavLink" class="nav-link" href="login.html" style="background: linear-gradient(135deg, #2563EB, #7C3AED); color: white; padding: 0.6rem 1.2rem; border-radius: 8px; font-weight: 600; display:none;"><i class="fas fa-sign-in-alt"></i> دخول</a>
+      </nav>
+      <button id="langToggle" class="lang-btn" aria-label="تبديل اللغة">English</button>
+    </div>
+  </header>
+
+  <main class="landing-main">
+    <section class="hero">
+      <div class="hero-content">
+        <p class="hero-label" data-i18n="landingHeroLabel">تعلم لغة الإشارة اليوم</p>
+        <h1 class="hero-title"><span data-i18n="landingHeroTitle">Welcome to Sign It</span></h1>
+        <p class="hero-text" data-i18n="landingHeroText">
+          ابدأ رحلتك في تعلم لغة الإشارة من خلال دروس سهلة وواضحة تناسب جميع الأعمار.
+        </p>
+        <div class="hero-actions">
+          <a class="cta-btn filled" href="learning-lab.html" data-i18n="landingStartLearning">ابدأ التعلم</a>
+          <a class="cta-btn light" href="dictionary.html" data-i18n="landingOpenDictionary">فتح القاموس</a>
+        </div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <video class="hero-video" autoplay muted loop controls>
+          <source src="../videos/sign-intro.mp4" type="video/mp4">
+          <div class="hero-icon"><i class="fas fa-hands"></i></div>
+        </video>
+      </div>
+    </section>
+
+    <section class="features">
+      <article class="feature-card">
+        <div class="feature-icon"><i class="fas fa-book-reader"></i></div>
+        <h3 data-i18n="landingFeature1Title">دروس منظمة</h3>
+        <p data-i18n="landingFeature1Desc">خطة تعلم خطوة بخطوة مناسبة للمبتدئين.</p>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon"><i class="fas fa-home"></i></div>
+        <h3 data-i18n="landingFeature2Title">مناسب للعائلة</h3>
+        <p data-i18n="landingFeature2Desc">مثالي للآباء والأطفال للتعلم معًا.</p>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon"><i class="fas fa-chart-line"></i></div>
+        <h3 data-i18n="landingFeature3Title">تتبع التقدم</h3>
+        <p data-i18n="landingFeature3Desc">تابع رحلتك التعليمية بإحصائيات سهلة.</p>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon"><i class="fas fa-gamepad"></i></div>
+        <h3 data-i18n="landingFeature4Title">تفاعلي</h3>
+        <p data-i18n="landingFeature4Desc">فيديوهات وتمارين عملية ممتعة.</p>
+      </article>
+    </section>
+
+    <section id="about" class="about">
+      <div class="about-content">
+        <div class="about-text">
+          <h2 data-i18n="landingAboutTitle">عن Sign It</h2>
+          <p data-i18n="landingAboutDesc1">
+            منصتنا مكرسة لتعليم لغة الإشارة للجميع، مع التركيز على تسهيل التواصل بين الصم وضعاف السمع والعالم الناطق.
+          </p>
+          <p data-i18n="landingAboutDesc2">
+            نوفر محتوى تعليمي عالي الجودة، بدءاً من الأساسيات وحتى المستويات المتقدمة، مع أدوات تفاعلية وداعمة.
+          </p>
+          <div class="about-stats">
+            <div class="stat">
+              <span class="stat-number">50K+</span>
+              <span class="stat-label">متعلم</span>
+            </div>
+            <div class="stat">
+              <span class="stat-number">200+</span>
+              <span class="stat-label">درس</span>
+            </div>
+            <div class="stat">
+              <span class="stat-number">30+</span>
+              <span class="stat-label">ساعة محتوى</span>
+            </div>
+          </div>
+        </div>
+        <div class="about-image">
+          <div class="about-visual"><i class="fas fa-globe"></i></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services Section - الدروس والخدمات -->
+    <section class="services-section" style="padding: 4rem 5%; background: linear-gradient(135deg, #f0f9ff, #ecfdf5); margin: 3rem 0;">
+      <h2 style="text-align: center; color: var(--primary); font-size: 2.2rem; margin-bottom: 3rem;">
+        <i class="fas fa-star"></i> خدماتنا والدروس المتاحة
+      </h2>
+      
+      <div class="services-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; max-width: 1200px; margin: 0 auto;">
+                <!-- Photo Generator -->
+                <div class="service-card" style="background: white; padding: 2rem; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); text-align: center; transition: all 0.3s ease;">
+                  <div style="font-size: 3rem; margin-bottom: 1rem;">
+                    <i class="fas fa-image" style="color: #667eea;"></i>
+                  </div>
+                  <h3 style="color: var(--primary); margin-bottom: 0.5rem; font-size: 1.3rem;">مولد الصور بالذكاء الاصطناعي</h3>
+                  <p style="color: var(--text-muted); line-height: 1.6; margin-bottom: 1rem;">حوّل وصفك إلى صورة فنية باستخدام الذكاء الاصطناعي بسهولة.</p>
+                  <a href=".vscode/photo -/photo.html" style="display: inline-block; padding: 0.8rem 1.5rem; background: linear-gradient(135deg, #667eea, #764ba2); color: white; border-radius: 8px; text-decoration: none; font-weight: 600; transition: all 0.3s ease;">جرب الآن</a>
+                </div>
+
+                <!-- Camera Sign Language -->
+                <div class="service-card" style="background: white; padding: 2rem; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); text-align: center; transition: all 0.3s ease;">
+                  <div style="font-size: 3rem; margin-bottom: 1rem;">
+                    <i class="fas fa-camera" style="color: #5e35b1;"></i>
+                  </div>
+                  <h3 style="color: var(--primary); margin-bottom: 0.5rem; font-size: 1.3rem;">الكاميرا + الترجمة الفورية</h3>
+                  <p style="color: var(--text-muted); line-height: 1.6; margin-bottom: 1rem;">استخدم الكاميرا أو الميكروفون لترجمة الكلام أو الإشارة مباشرة للغة الإشارة أو نص.</p>
+                  <a href="cameraaa/yasmin.html" style="display: inline-block; padding: 0.8rem 1.5rem; background: linear-gradient(135deg, #5e35b1, #3949ab); color: white; border-radius: 8px; text-decoration: none; font-weight: 600; transition: all 0.3s ease;">ابدأ الترجمة</a>
+                </div>
+        <!-- Learning Lab -->
+        <div class="service-card" style="background: white; padding: 2rem; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); text-align: center; transition: all 0.3s ease;">
+          <div style="font-size: 3rem; margin-bottom: 1rem;">
+            <i class="fas fa-book" style="color: #2563EB;"></i>
+          </div>
+          <h3 style="color: var(--primary); margin-bottom: 0.5rem; font-size: 1.3rem;">مختبر التعلم</h3>
+          <p style="color: var(--text-muted); line-height: 1.6; margin-bottom: 1rem;">دروس تفاعلية من الصفر تغطي الحروف والأرقام والجمل المعقدة مع تمارين عملية واختبارات.</p>
+          <a href="learning-lab.html" style="display: inline-block; padding: 0.8rem 1.5rem; background: linear-gradient(135deg, #2563EB, #1D4ED8); color: white; border-radius: 8px; text-decoration: none; font-weight: 600; transition: all 0.3s ease;">اختبر الآن</a>
+        </div>
+
+        <!-- Dictionary -->
+        <div class="service-card" style="background: white; padding: 2rem; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); text-align: center; transition: all 0.3s ease;">
+          <div style="font-size: 3rem; margin-bottom: 1rem;">
+            <i class="fas fa-book-open" style="color: #7C3AED;"></i>
+          </div>
+          <h3 style="color: var(--primary); margin-bottom: 0.5rem; font-size: 1.3rem;">قاموس الإشارة</h3>
+          <p style="color: var(--text-muted); line-height: 1.6; margin-bottom: 1rem;">معجم شامل بآلاف المفردات والتعابير مع فيديوهات توضيحية لكل إشارة.</p>
+          <a href="dictionary.html" style="display: inline-block; padding: 0.8rem 1.5rem; background: linear-gradient(135deg, #7C3AED, #6D28D9); color: white; border-radius: 8px; text-decoration: none; font-weight: 600; transition: all 0.3s ease;">افتح القاموس</a>
+        </div>
+
+        <!-- AI Assistant -->
+        <div class="service-card" style="background: white; padding: 2rem; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); text-align: center; transition: all 0.3s ease;">
+          <div style="font-size: 3rem; margin-bottom: 1rem;">
+            <i class="fas fa-robot" style="color: #F59E0B;"></i>
+          </div>
+          <h3 style="color: var(--primary); margin-bottom: 0.5rem; font-size: 1.3rem;">مساعد ذكي (AI)</h3>
+          <p style="color: var(--text-muted); line-height: 1.6; margin-bottom: 1rem;">مساعد ذكي متاح 24/7 للإجابة على أسئلتك وساعدتك في شرح الإشارات.</p>
+          <a href="ai-assistant.html" style="display: inline-block; padding: 0.8rem 1.5rem; background: linear-gradient(135deg, #F59E0B, #D97706); color: white; border-radius: 8px; text-decoration: none; font-weight: 600; transition: all 0.3s ease;">تحدث الآن</a>
+        </div>
+
+        <!-- Assessment Test -->
+        <div class="service-card" style="background: white; padding: 2rem; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); text-align: center; transition: all 0.3s ease;">
+          <div style="font-size: 3rem; margin-bottom: 1rem;">
+            <i class="fas fa-graduation-cap" style="color: #10B981;"></i>
+          </div>
+          <h3 style="color: var(--primary); margin-bottom: 0.5rem; font-size: 1.3rem;">الاختبارات</h3>
+          <p style="color: var(--text-muted); line-height: 1.6; margin-bottom: 1rem;">اختبارات شاملة لقياس مستواك والتأكد من استيعابك للدروس.</p>
+          <a href="test-system.html" style="display: inline-block; padding: 0.8rem 1.5rem; background: linear-gradient(135deg, #10B981, #059669); color: white; border-radius: 8px; text-decoration: none; font-weight: 600; transition: all 0.3s ease;">اختبر نفسك</a>
+        </div>
+
+        <!-- Mental Health Support -->
+        <div class="service-card" style="background: white; padding: 2rem; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); text-align: center; transition: all 0.3s ease;">
+          <div style="font-size: 3rem; margin-bottom: 1rem;">
+            <i class="fas fa-heart" style="color: #EF4444;"></i>
+          </div>
+          <h3 style="color: var(--primary); margin-bottom: 0.5rem; font-size: 1.3rem;">الدعم النفسي</h3>
+          <p style="color: var(--text-muted); line-height: 1.6; margin-bottom: 1rem;">موارد وأدوات مساعدة للصحة النفسية والتوازن العاطفي.</p>
+          <a href="psy-support.html" style="display: inline-block; padding: 0.8rem 1.5rem; background: linear-gradient(135deg, #EF4444, #DC2626); color: white; border-radius: 8px; text-decoration: none; font-weight: 600; transition: all 0.3s ease;">اطلب المساعدة</a>
+        </div>
+
+        <!-- Emergency SOS -->
+        <div class="service-card" style="background: linear-gradient(135deg, #EF4444, #B91C1C); padding: 2rem; border-radius: 15px; box-shadow: 0 4px 12px rgba(239,68,68,0.3); text-align: center; color: white; transition: all 0.3s ease;">
+          <div style="font-size: 3rem; margin-bottom: 1rem;">
+            <i class="fas fa-siren"></i>
+          </div>
+          <h3 style="margin-bottom: 0.5rem; font-size: 1.3rem;">خدمة SOS الطوارئ</h3>
+          <p style="line-height: 1.6; margin-bottom: 1rem; opacity: 0.9;">للحالات الطارئة - تواصل معنا فوراً عند الحاجة.</p>
+          <a href="sos-emergency.html" style="display: inline-block; padding: 0.8rem 1.5rem; background: rgba(255,255,255,0.2); color: white; border-radius: 8px; text-decoration: none; font-weight: 600; transition: all 0.3s ease; border: 2px solid white;">اطلب الطوارئ</a>
+        </div>
+      </div>
+    </section>
+
+   
+
+    <section class="journey">
+      <h2 data-i18n="landingJourneyTitle">مستعد تبدأ رحلتك؟</h2>
+      <p data-i18n="landingJourneyText">انضم لآلاف المتعلمين وابدأ التواصل بلغة الإشارة اليوم.</p>
+      <div class="hero-actions centered">
+        <a class="cta-btn filled" href="signup.html"><i class="fas fa-user-plus"></i> إنشاء حساب جديد</a>
+        <a class="cta-btn light" href="learning-lab.html" data-i18n="landingBrowseLessons">تصفح الدروس</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <p>&copy; 2024 Sign It - Learn Sign Language | جميع الحقوق محفوظة</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script>
+    // تحديث نص زر اللغة والاتجاه عند التحميل الأول
+    document.addEventListener('DOMContentLoaded', function() {
+      var langBtn = document.getElementById('langToggle');
+      var savedLanguage = localStorage.getItem('preferredLanguage');
+      var savedDir = localStorage.getItem('htmlDir');
+      if (langBtn) {
+        if (savedLanguage === 'en') {
+          langBtn.textContent = 'العربية';
+          document.documentElement.lang = 'en';
+          document.documentElement.dir = savedDir || 'ltr';
+        } else {
+          langBtn.textContent = 'English';
+          document.documentElement.lang = 'ar';
+          document.documentElement.dir = savedDir || 'rtl';
+        }
+      }
+    });
+  </script>
+
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script src="supabase.js"></script>
+
+<script src="app.js"></script>
+<script>
+// إظهار زر الدخول فقط إذا لم يكن المستخدم مسجلاً دخوله
+document.addEventListener('DOMContentLoaded', function() {
+  var loginLink = document.getElementById('loginNavLink');
+  var isAuth = localStorage.getItem('isAuthenticated') === 'true';
+  if (!isAuth) {
+    loginLink.style.display = 'inline-flex';
+  } else {
+    loginLink.style.display = 'none';
+  }
+});
+</script>
+<script>
+// القائمة الجانبية
+const menuToggle = document.getElementById('menuToggle');
+const sideNav = document.getElementById('sideNav');
+const closeNav = document.getElementById('closeNav');
+menuToggle.onclick = function() {
+  sideNav.style.right = '0';
+  document.body.style.overflow = 'hidden';
+};
+closeNav.onclick = function() {
+  sideNav.style.right = '-320px';
+  document.body.style.overflow = '';
+};
+</script>
+<!-- زر الشات -->
+<button class="chatbot-toggle" onclick="openChatPage()">💬</button>
+
+<!-- نافذة الشات -->
+<div id="chatPopup" class="chatbot-window">
+  <div class="floating-chat-row">
+    <h3 class="chatbot-title">Live Chat</h3>
+    <button class="chatbot-close" onclick="closeChatPage()">✖</button>
+  </div>
+<script>
+  <div style="flex:1;">
+    <iframe src="chat.html" style="width:100%; height:100%; border:none;"></iframe>
+  </div>
+
+// تحقق هل المستخدم مسجل
+async function checkUser() {
+  // إذا كان المستخدم غير مسجل، أعده للدخول
+  const userEmail = localStorage.getItem('userEmail');
+  if (!userEmail) {
+    // يمكن تفعيل هذا السطر إذا أردت إلزام المستخدمين بتسجيل الدخول
+    // window.location.href = 'login.html';
+  }
+}
+
+// تشغيل الفحص عند تحميل الصفحة
+checkUser();
+</script>
+<script>
+function openChatPage() {
+  document.getElementById("chatPopup").classList.add("open");
+}
+
+function closeChatPage() {
+  document.getElementById("chatPopup").classList.remove("open");
+}
+</script>
+<script src="https://minnit.chat/js/embed.js?c=1772345192" defer></script><span style="display: none;" class="minnit-chat-sembed" data-chatname="https://organizations.minnit.chat/849201447760115/c/Main?embed" data-style="width:90%; height:500px; max-height:90vh;" data-version="1.55">Chat</span><p class="powered-by-minnit"><a href="https://minnit.chat" target="_blank">Add a group chat to your website with Minnit Chat</a></p>
+<script src="https://minnit.chat/js/embed.js?c=1772345192" defer></script><span style="display: none;" class="minnit-chat-sembed" data-chatname="https://organizations.minnit.chat/849201447760115/c/Main?embed" data-style="width:90%; height:500px; max-height:90vh;" data-version="1.55">Chat</span><p class="powered-by-minnit"><a href="https://minnit.chat" target="_blank">Add a group chat to your website with Minnit Chat</a></p>
+</body>
+
+<script>
+(function(){if(!window.chatbase||window.chatbase("getState")!=="initialized"){window.chatbase=(...arguments)=>{if(!window.chatbase.q){window.chatbase.q=[]}window.chatbase.q.push(arguments)};window.chatbase=new Proxy(window.chatbase,{get(target,prop){if(prop==="q"){return target.q}return(...args)=>target(prop,...args)}})}const onLoad=function(){const script=document.createElement("script");script.src="https://www.chatbase.co/embed.min.js";script.id="41qfAmm_LuIhzoNDIoJCv";script.domain="www.chatbase.co";document.body.appendChild(script)};if(document.readyState==="complete"){onLoad()}else{window.addEventListener("load",onLoad)}})();
+</script>
+</html>
